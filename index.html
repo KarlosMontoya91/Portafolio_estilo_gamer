@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karlos Montoya | UX/UI & Front-End</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Fira+Code:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* --- VARIABLES & RESET --- */
+    :root {
+      --bg-dark: #020617;
+      --card-bg: rgba(15, 23, 42, 0.85);
+      --card-border: rgba(139, 92, 246, 0.3);
+      --primary: #c084fc; /* Purple */
+      --secondary: #22d3ee; /* Cyan */
+      --accent: #f472b6; /* Pink */
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --font-pixel: 'Press Start 2P', cursive;
+      --font-mono: 'VT323', monospace;
+      --font-code: 'Fira Code', monospace;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    /* --- BACKGROUND EFFECTS --- */
+    .krm-ambient {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .krm-grid {
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      top: -50%;
+      left: -50%;
+      background-image: 
+        linear-gradient(rgba(139, 92, 246, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.1) 1px, transparent 1px);
+      background-size: 40px 40px;
+      transform: perspective(500px) rotateX(60deg);
+      animation: grid-move 20s linear infinite;
+    }
+
+    @keyframes grid-move {
+      0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+      100% { transform: perspective(500px) rotateX(60deg) translateY(40px); }
+    }
+
+    .krm-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+    }
+    .krm-orb--a { top: 10%; left: 20%; width: 300px; height: 300px; background: var(--primary); animation: float 10s ease-in-out infinite; }
+    .krm-orb--b { bottom: 20%; right: 10%; width: 250px; height: 250px; background: var(--secondary); animation: float 12s ease-in-out infinite reverse; }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-20px, 30px); }
+    }
+
+    /* --- SCANLINE OVERLAY --- */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+      background-size: 100% 2px, 3px 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* --- HEADER --- */
+    .krm-brand {
+      font-family: var(--font-pixel);
+      font-size: 0.8rem;
+      color: var(--secondary);
+      text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+    }
+    .krm-dot { color: var(--accent); }
+
+    /* --- CARDS --- */
+    .krm-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Decorative corner */
+    .krm-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 0 40px 40px 0;
+      border-color: transparent var(--primary) transparent transparent;
+      opacity: 0.3;
+    }
+
+    .krm-sticky { position: sticky; top: 1rem; }
+
+    /* --- AVATAR & SIDEBAR --- */
+    .krm-avatar {
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+    .krm-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      object-fit: cover;
+    }
+    .krm-avatar-ring {
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px dashed var(--secondary);
+      animation: spin 10s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .krm-name {
+      font-family: var(--font-pixel);
+      font-size: 0.9rem;
+      color: #fff;
+      margin-bottom: 0.2rem;
+    }
+    .krm-role { font-size: 1rem; color: var(--text-muted); }
+    .krm-chip {
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--secondary);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      margin-right: 4px;
+    }
+
+    .krm-hr { border-color: var(--card-border); opacity: 0.5; }
+
+    /* --- TERMINAL (TYPEWRITER BOX) --- */
+    .krm-terminal {
+      background: #0f0f12;
+      border: 1px solid #333;
+      border-left: 3px solid var(--secondary); /* Acento visual extra */
+      border-radius: 4px;
+      padding: 12px;
+      font-family: var(--font-code);
+      font-size: 0.8rem;
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.9);
+      margin-top: 1rem;
+      position: relative;
+    }
+    .krm-terminal::before {
+        content: "STATUS: ACTIVE";
+        position: absolute;
+        top: -8px;
+        right: 10px;
+        background: #0f0f12;
+        padding: 0 5px;
+        color: var(--secondary);
+        font-size: 0.6rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    
+    /* Variación para Skills sin el label de status arriba */
+    .krm-terminal.skills-box::before {
+      display: none;
+    }
+    .krm-terminal.skills-box {
+      border-left-color: var(--accent);
+    }
+
+    .krm-terminal__bar { display: flex; align-items: center; margin-bottom: 8px; opacity: 0.7; }
+    .krm-dot-red, .krm-dot-amber, .krm-dot-green { width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+    .krm-dot-red { background: #ef4444; } 
+    .krm-dot-amber { background: #f59e0b; }
+    .krm-dot-green { background: #22c55e; box-shadow: 0 0 5px #22c55e; }
+    
+    .krm-prompt { color: var(--accent); margin-right: 5px; font-weight: bold; }
+    .krm-terminal__out { 
+        color: var(--secondary); 
+        min-height: 1.2em; /* Evita saltos si está vacío */
+        text-shadow: 0 0 5px rgba(34, 211, 238, 0.4);
+    }
+    .krm-caret { 
+        animation: blink 1s step-end infinite; 
+        color: var(--primary); 
+        font-weight: bold;
+        margin-left: 2px;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    
+    .krm-skill-list {
+      color: #fff;
+      font-size: 0.75rem;
+      line-height: 1.6;
+      opacity: 0.9;
+    }
+
+    /* --- ICONS & LINKS --- */
+    .krm-meta__row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.95rem; color: var(--text-muted); }
+    .krm-meta__row i { color: var(--primary); }
+    
+    .krm-icon {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--text-muted);
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+    .krm-icon:hover {
+      background: rgba(34, 211, 238, 0.1);
+      border-color: var(--secondary);
+      color: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.2);
+    }
+
+    /* --- BUTTONS --- */
+    .krm-btn {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      font-family: var(--font-mono);
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-radius: 0;
+      position: relative;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+      transition: all 0.2s;
+    }
+    .krm-btn:hover {
+      background: var(--secondary);
+      color: #000;
+      transform: translateY(-1px);
+      box-shadow: 0 0 15px var(--secondary);
+    }
+    
+    .krm-btn-ghost {
+      background: transparent;
+      color: var(--secondary);
+      border: 1px solid var(--secondary);
+      font-family: var(--font-mono);
+      border-radius: 0;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .krm-btn-ghost:hover {
+      background: rgba(34, 211, 238, 0.1);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.3);
+    }
+
+    /* --- TABS --- */
+    .krm-tabs .nav-link {
+      color: var(--text-muted);
+      font-family: var(--font-pixel);
+      font-size: 0.65rem;
+      background: rgba(0,0,0,0.3);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+    .krm-tabs .nav-link:hover {
+      color: var(--secondary);
+      border-color: rgba(34, 211, 238, 0.3);
+    }
+    .krm-tabs .nav-link.active {
+      background: rgba(139, 92, 246, 0.2);
+      color: var(--secondary);
+      border: 1px solid var(--primary);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.2);
+    }
+
+    /* --- CONTENT SECTIONS --- */
+    .krm-h1 { font-family: var(--font-pixel); font-size: 1.5rem; color: #fff; margin-bottom: 1.5rem; line-height: 1.4; }
+    .krm-h2 { font-family: var(--font-pixel); font-size: 1rem; color: var(--secondary); margin-bottom: 1.5rem; border-left: 4px solid var(--primary); padding-left: 10px; }
+    .krm-lead { color: var(--text-muted); font-size: 1.3rem; margin-bottom: 2rem; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 1rem; }
+
+    /* Mini cards */
+    .krm-mini {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      padding: 1rem;
+      border-radius: 8px;
+      height: 100%;
+      display: flex;
+      gap: 1rem;
+      transition: 0.3s;
+    }
+    .krm-mini:hover { border-color: var(--primary); background: rgba(139, 92, 246, 0.05); }
+    .krm-mini__icon { font-size: 1.5rem; color: var(--accent); }
+    .krm-mini__title { font-weight: bold; color: #fff; margin-bottom: 0.3rem; }
+    .krm-mini__text { font-size: 0.95rem; color: var(--text-muted); }
+
+    /* Timeline */
+    .krm-timeline { list-style: none; padding-left: 0; border-left: 2px solid rgba(255,255,255,0.1); margin-left: 10px; }
+    .krm-timeline li { position: relative; padding-left: 20px; margin-bottom: 2rem; }
+    .krm-timeline__dot {
+      position: absolute; left: -6px; top: 5px;
+      width: 10px; height: 10px;
+      background: var(--bg-dark);
+      border: 2px solid var(--secondary);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--secondary);
+    }
+    .krm-timeline__title { color: var(--primary); font-weight: bold; font-size: 1.1rem; }
+    .krm-timeline__meta { font-size: 0.9rem; color: #fff; opacity: 0.7; margin-bottom: 0.5rem; font-family: var(--font-code); }
+
+    /* Skills */
+    .krm-subcard { background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: 8px; border: 1px dashed rgba(255,255,255,0.1); }
+    .krm-subcard__title { font-family: var(--font-pixel); font-size: 0.8rem; color: #fff; }
+    .krm-pill {
+      font-size: 0.9rem;
+      background: rgba(139, 92, 246, 0.15);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    
+    .krm-progress { height: 6px; background: rgba(255,255,255,0.1); margin-top: 5px; margin-bottom: 15px; }
+    .krm-progress .progress-bar { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+    /* Project Cards */
+    .krm-project-card {
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: all 0.3s;
+      height: 100%;
+    }
+    .krm-project-card:hover {
+      border-color: var(--secondary);
+      transform: translateY(-5px);
+      box-shadow: 0 5px 20px rgba(34, 211, 238, 0.15);
+    }
+    .krm-project-body { padding: 1.2rem; }
+    .krm-project-cat { font-size: 0.8rem; color: var(--accent); font-family: var(--font-code); text-transform: uppercase; letter-spacing: 1px; }
+    .krm-project-title { color: #fff; font-weight: bold; font-size: 1.2rem; margin: 0.5rem 0; font-family: var(--font-pixel); font-size: 0.9rem; line-height: 1.5; }
+    .krm-project-desc { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1rem; }
+    .krm-project-tech { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
+    .krm-tech-tag { font-size: 0.8rem; color: var(--primary); opacity: 0.8; }
+    .krm-tech-tag::before { content: "#"; color: var(--secondary); }
+
+    /* Filters */
+    .krm-filter { background: transparent; border: 1px solid rgba(255,255,255,0.1); color: var(--text-muted); font-size: 0.9rem; padding: 5px 12px; border-radius: 20px; transition: 0.2s; }
+    .krm-filter:hover, .krm-filter.active { background: var(--primary); color: #000; border-color: var(--primary); font-weight: bold; }
+
+    /* Form */
+    .krm-input { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-family: var(--font-mono); border-radius: 4px; }
+    .krm-input:focus { background: rgba(0,0,0,0.5); border-color: var(--primary); box-shadow: 0 0 10px rgba(139, 92, 246, 0.2); color: #fff; }
+    .krm-label { font-size: 0.9rem; color: var(--secondary); }
+
+    /* Footer */
+    footer .krm-px { animation: blink 1s infinite; color: var(--accent); }
+  </style>
+</head>
+
+<body class="krm-body">
+  <!-- Ambient layers -->
+  <div class="krm-ambient" aria-hidden="true">
+    <div class="krm-grid"></div>
+    <div class="krm-orb krm-orb--a"></div>
+    <div class="krm-orb krm-orb--b"></div>
+  </div>
+
+  <header class="py-3 px-3 px-md-4">
+    <div class="d-flex align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="krm-brand" style="font-size: 1.2rem;">&lt;CM /&gt;<span class="krm-dot">.</span>folio</span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <a class="btn btn-sm krm-btn-ghost" href="#contacto">
+          <i class="bi bi-send me-1"></i> Contacto
+        </a>
+        <a class="btn btn-sm krm-btn" href="#portfolio">
+          <i class="bi bi-rocket-takeoff me-1"></i> Mis Misiones
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid px-3 px-md-4 pb-4">
+    <div class="row g-4 align-items-start">
+      <!-- Sidebar -->
+      <aside class="col-12 col-lg-4 col-xl-3">
+        <div class="krm-card krm-sticky">
+          <div class="d-flex align-items-center gap-3">
+            <div class="krm-avatar">
+              <!-- Usando placeholder o tu imagen si estuviera disponible -->
+              <img src="https://ui-avatars.com/api/?name=Carlos+Montoya&background=581c87&color=fff&size=128" alt="Foto de perfil" />
+              <span class="krm-avatar-ring" aria-hidden="true"></span>
+            </div>
+
+            <div class="flex-grow-1">
+              <div class="krm-name">Carlos Montoya</div>
+              <div class="krm-role">
+                <span class="krm-chip"><i class="bi bi-vector-pen me-1"></i> UX/UI</span>
+                <span class="krm-chip"><i class="bi bi-code-slash me-1"></i> Dev</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- TERMINAL TYPEWRITER BOX (Justo debajo del avatar) -->
+          <div class="krm-terminal mt-4">
+            <div class="krm-terminal__bar">
+              <span class="krm-dot-red"></span>
+              <span class="krm-dot-amber"></span>
+              <span class="krm-dot-green"></span>
+            </div>
+            <div class="krm-terminal__body">
+              <div class="krm-terminal__line mb-1   small"><span class="krm-prompt">$</span> current_role:</div>
+              <div class="krm-terminal__out">
+                  <span id="typewriter"></span><span class="krm-caret" aria-hidden="true">_</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- NUEVO RECUADRO DE SKILLS -->
+          <div class="krm-terminal skills-box mt-3">
+            <div class="krm-terminal__bar">
+              <span class="krm-dot-red"></span>
+              <span class="krm-dot-amber"></span>
+              <span class="krm-dot-green"></span>
+            </div>
+            <div class="krm-terminal__body">
+              <div class="krm-terminal__line mb-2   small"><span class="krm-prompt">$</span> show_skills</div>
+              <div class="krm-skill-list">
+                Html5, Css3, JS, Bootstrap5, Wordpress, Vue3, React, Figma, Illustrator, Google Analytics, GSAP, Visual Studio Code.
+              </div>
+            </div>
+          </div>
+
+          <hr class="krm-hr my-4" />
+
+          <div>
+            <div class="krm-meta">
+              <div class="krm-meta__row">
+                <i class="bi bi-geo-alt"></i><span>Santa Catarina, NL</span>
+              </div>
+              <div class="krm-meta__row">
+                <i class="bi bi-building"></i><span>Gobierno de Nuevo León</span>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4 justify-content-center">
+              <a class="krm-icon" href="#" aria-label="GitHub"><i class="bi bi-github"></i></a>
+              <a class="krm-icon" href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+              <a class="krm-icon" href="#" aria-label="Behance"><i class="bi bi-behance"></i></a>
+              <a class="krm-icon" href="mailto:karlosmontoya091@gmail.com" aria-label="Correo"><i class="bi bi-envelope"></i></a>
+            </div>
+
+            <div class="mt-4 d-grid gap-2">
+              <a class="btn krm-btn" href="#contacto"><i class="bi bi-chat-dots me-1"></i> Iniciar Chat</a>
+              <a class="btn krm-btn-ghost" href="#" download><i class="bi bi-download me-1"></i> Download CV</a>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Content -->
+      <section class="col-12 col-lg-8 col-xl-9">
+        <div class="krm-card">
+          <!-- Tabs -->
+          <ul class="nav nav-pills krm-tabs gap-2 mb-4" id="krmTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="tab-conoceme" data-bs-toggle="tab" data-bs-target="#pane-conoceme" type="button" role="tab">
+                <i class="bi bi-person-badge me-1"></i> Perfil
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="tab-info" data-bs-toggle="tab" data-bs-target="#pane-info" type="button" role="tab">
+                <i class="bi bi-cpu me-1"></i> Specs / XP
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="tab-portfolio" data-bs-toggle="tab" data-bs-target="#pane-portfolio" type="button" role="tab">
+                <i class="bi bi-grid-1x2 me-1"></i> Misiones
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="tab-contacto" data-bs-toggle="tab" data-bs-target="#pane-contacto" type="button" role="tab">
+                <i class="bi bi-send me-1"></i> Contacto
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content" id="krmTabsContent">
+            
+            <!-- Tab: Conóceme -->
+            <div class="tab-pane fade show active" id="pane-conoceme" role="tabpanel">
+              <div class="krm-section animate-fade-in">
+                <h1 class="krm-h1">Hola, soy Carlos.<br><span style="color:var(--secondary)">Desarrollador Front-End & UX/UI</span></h1>
+                <p class="krm-lead">
+                  Cuento con sólida experiencia desarrollando sitios web accesibles, funcionales y visualmente atractivos. Mi enfoque combina diseño centrado en el usuario, análisis de datos y buenas prácticas de desarrollo en sectores públicos y corporativos.
+                </p>
+
+                <div class="row g-3 mt-1">
+                  <div class="col-12 col-md-6">
+                    <div class="krm-mini">
+                      <div class="krm-mini__icon"><i class="bi bi-palette"></i></div>
+                      <div>
+                        <div class="krm-mini__title">Diseño UI & Prototipado</div>
+                        <div class="krm-mini__text">Figma, Leyes de UX (Fitts, Hick), Design Systems y maquetación fiel.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <div class="krm-mini">
+                      <div class="krm-mini__icon"><i class="bi bi-code-square"></i></div>
+                      <div>
+                        <div class="krm-mini__title">Desarrollo Web</div>
+                        <div class="krm-mini__text">HTML5, CSS3, Bootstrap 5, JS, ASP.NET y WordPress/Elementor.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <div class="krm-mini">
+                      <div class="krm-mini__icon"><i class="bi bi-graph-up-arrow"></i></div>
+                      <div>
+                        <div class="krm-mini__title">Analítica & Datos</div>
+                        <div class="krm-mini__text">Google Analytics, Looker Studio y Microsoft Clarity para iterar.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <div class="krm-mini">
+                      <div class="krm-mini__icon"><i class="bi bi-universal-access"></i></div>
+                      <div>
+                        <div class="krm-mini__title">Accesibilidad (A11y)</div>
+                        <div class="krm-mini__text">Estándares WCAG, navegación por teclado y contraste visual.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Información / XP -->
+            <div class="tab-pane fade" id="pane-info" role="tabpanel">
+              <div class="krm-section">
+                <h2 class="krm-h2">Experiencia & Habilidades</h2>
+
+                <div class="row g-4">
+                  <div class="col-12 col-lg-7">
+                    <div class="krm-subcard h-100">
+                      <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="krm-subcard__title"><i class="bi bi-clock-history me-2"></i> Timeline</div>
+                      </div>
+
+                      <ul class="krm-timeline">
+                        <li>
+                          <div class="krm-timeline__dot"></div>
+                          <div class="krm-timeline__title">Sector Público / Gobierno</div>
+                          <div class="krm-timeline__meta">2022 - Presente · Front-End & UX</div>
+                          <div class="  small">
+                            Creación del sistema de diseño institucional, desarrollo ASP.NET, integración de accesibilidad y análisis de datos. Maquetación con Bootstrap 5 y animaciones GSAP.
+                          </div>
+                        </li>
+
+                        <li>
+                          <div class="krm-timeline__dot"></div>
+                          <div class="krm-timeline__title">Desarrollo Digital</div>
+                          <div class="krm-timeline__meta">2018 - 2022 · Diseñador UI/UX</div>
+                          <div class="  small">
+                            Diseño y prototipado en Figma. Aplicación de leyes UX (Gestalt) e investigación de tendencias para mejora continua.
+                          </div>
+                        </li>
+                      </ul>
+                      
+                      <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                         <div class="krm-subcard__title mb-3"><i class="bi bi-award me-2"></i> Certificaciones</div>
+                         <div class="d-flex flex-wrap gap-2">
+                            <span class="badge bg-dark border border-warning text-warning fw-normal">Google UX Design</span>
+                            <span class="badge bg-dark border border-warning text-warning fw-normal">Google Analytics</span>
+                            <span class="badge bg-dark border border-warning text-warning fw-normal">INFOTEC HTML/CSS</span>
+                         </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-5">
+                    <div class="krm-subcard h-100">
+                      <div class="krm-subcard__title mb-3"><i class="bi bi-tools me-2"></i> Áreas de Enfoque</div>
+
+                      <div class="d-flex flex-wrap gap-2 mb-4">
+                        <span class="krm-pill">Diseño UI / UX</span>
+                        <span class="krm-pill">Desarrollo Front-End</span>
+                        <span class="krm-pill">Sistemas de Diseño</span>
+                        <span class="krm-pill">Accesibilidad Web</span>
+                        <span class="krm-pill">Analítica de Datos</span>
+                        <span class="krm-pill">Prototipado</span>
+                      </div>
+
+                      <div class="krm-subcard__title mb-3"><i class="bi bi-bar-chart-steps me-2"></i> Habilidades Técnicas</div>
+                      
+                      <div class="krm-skill">
+                        <div class="d-flex justify-content-between small   mb-1">
+                           <span>HTML5 / CSS3</span><span>95%</span>
+                        </div>
+                        <div class="progress krm-progress"><div class="progress-bar" style="width: 95%"></div></div>
+                      </div>
+
+                      <div class="krm-skill">
+                        <div class="d-flex justify-content-between small   mb-1">
+                           <span>Bootstrap 5</span><span>95%</span>
+                        </div>
+                        <div class="progress krm-progress"><div class="progress-bar" style="width: 95%"></div></div>
+                      </div>
+
+                      <div class="krm-skill">
+                        <div class="d-flex justify-content-between small   mb-1">
+                           <span>JavaScript (ES6+)</span><span>90%</span>
+                        </div>
+                        <div class="progress krm-progress"><div class="progress-bar" style="width: 90%"></div></div>
+                      </div>
+
+                      <div class="krm-skill">
+                        <div class="d-flex justify-content-between small   mb-1">
+                           <span>Figma / UI Design</span><span>90%</span>
+                        </div>
+                        <div class="progress krm-progress"><div class="progress-bar" style="width: 90%"></div></div>
+                      </div>
+                      
+                      <div class="krm-skill">
+                        <div class="d-flex justify-content-between small   mb-1">
+                           <span>WordPress / Elementor</span><span>85%</span>
+                        </div>
+                        <div class="progress krm-progress"><div class="progress-bar" style="width: 85%"></div></div>
+                      </div>
+                      
+                      <div class="krm-skill">
+                        <div class="d-flex justify-content-between small   mb-1">
+                           <span>Looker Studio / Analytics</span><span>80%</span>
+                        </div>
+                        <div class="progress krm-progress"><div class="progress-bar" style="width: 80%"></div></div>
+                      </div>
+
+                      <div class="alert alert-dark border border-info d-flex align-items-center gap-2 mt-4 p-2 text-info small bg-opacity-25 bg-info">
+                         <i class="bi bi-info-circle"></i>
+                         <span>Enfoque actual: Accesibilidad Web y Sistemas de Diseño Gubernamentales.</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Portfolio -->
+            <div class="tab-pane fade" id="pane-portfolio" role="tabpanel">
+              <div class="krm-section">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                  <div>
+                    <h2 class="krm-h2 mb-1">Proyectos Destacados</h2>
+                    <p class="small   mb-0">Selección de trabajos basados en mi experiencia real.</p>
+                  </div>
+                  <div class="btn-group" role="group">
+                    <button class="btn krm-filter active" onclick="filterProjects('all')">Todos</button>
+                    <button class="btn krm-filter" onclick="filterProjects('Gobierno')">Gobierno</button>
+                    <button class="btn krm-filter" onclick="filterProjects('UX/UI')">UX/UI</button>
+                  </div>
+                </div>
+
+                <div class="row g-3" id="projectsGrid">
+                   <!-- Inyectado por JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Contacto -->
+            <div class="tab-pane fade" id="pane-contacto" role="tabpanel">
+              <div class="krm-section">
+                <h2 class="krm-h2">Iniciar Comunicación</h2>
+                
+                <div class="row g-4">
+                  <div class="col-12 col-lg-6">
+                    <div class="krm-subcard h-100">
+                      <div class="krm-subcard__title mb-4">Enviar Mensaje</div>
+                      <form onsubmit="event.preventDefault(); alert('Mensaje simulado enviado. ¡Conectemos en LinkedIn!');">
+                        <div class="mb-3">
+                           <label class="krm-label mb-1">Nombre de Agente</label>
+                           <input type="text" class="form-control krm-input" placeholder="Tu nombre">
+                        </div>
+                        <div class="mb-3">
+                           <label class="krm-label mb-1">Frecuencia de contacto (Email)</label>
+                           <input type="email" class="form-control krm-input" placeholder="correo@ejemplo.com">
+                        </div>
+                        <div class="mb-3">
+                           <label class="krm-label mb-1">Datos de la Misión</label>
+                           <textarea class="form-control krm-input" rows="4" placeholder="¿En qué proyecto estás trabajando?"></textarea>
+                        </div>
+                        <button class="btn krm-btn w-100">TRANSMITIR DATOS</button>
+                      </form>
+                    </div>
+                  </div>
+                  
+                  <div class="col-12 col-lg-6">
+                     <div class="krm-subcard h-100 d-flex flex-column justify-content-center align-items-center text-center">
+                        <i class="bi bi-wifi display-1 text-secondary mb-3 opacity-50"></i>
+                        <h3 class="text-white font-monospace mb-2">Conectividad</h3>
+                        <p class="  px-4">Disponible para proyectos freelance, consultoría UX y desarrollo frontend en sitio o remoto.</p>
+                        <hr class="w-50 border-secondary opacity-25">
+                        <div class="text-start mt-2">
+                           <div class="mb-2"><i class="bi bi-telephone me-2 text-primary"></i> 812-034-4995</div>
+                           <div><i class="bi bi-geo-alt me-2 text-primary"></i> Monterrey, Nuevo León</div>
+                        </div>
+                     </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <footer class="text-center krm-muted small mt-4 pb-4 font-monospace">
+          <span class="text-secondary">&copy; 2024 Carlos Montoya</span> · PRESS START TO CONTINUE <span class="krm-px">█</span>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // --- DATOS DE PROYECTOS (Basados en tu CV) ---
+    const projectsData = [
+      {
+        title: "Sistema de Diseño VÍA",
+        category: "Gobierno",
+        desc: "Creación de biblioteca de componentes y tokens para estandarizar la identidad digital de Nuevo León.",
+        tech: ["Figma", "Bootstrap", "Documentation"]
+      },
+      {
+        title: "Portal de Trámites",
+        category: "Gobierno",
+        desc: "Desarrollo front-end de portal ciudadano enfocado en accesibilidad WCAG y experiencia móvil.",
+        tech: ["HTML5", "SASS", "JS", "A11y"]
+      },
+      {
+        title: "Dashboards Analíticos",
+        category: "UX/UI",
+        desc: "Diseño e implementación de tableros en Looker Studio para visualización de KPIs gubernamentales.",
+        tech: ["Looker", "Google Analytics", "Data Viz"]
+      },
+      {
+        title: "Prototipado Institucional",
+        category: "UX/UI",
+        desc: "Diseño de alta fidelidad y pruebas de usabilidad para optimizar flujos de ciudadanos.",
+        tech: ["Figma", "Prototyping", "User Testing"]
+      }
+    ];
+
+    // --- RENDERIZAR PROYECTOS ---
+    const projectsContainer = document.getElementById('projectsGrid');
+
+    function renderProjects(filter = 'all') {
+      projectsContainer.innerHTML = '';
+      
+      const filtered = filter === 'all' 
+        ? projectsData 
+        : projectsData.filter(p => p.category === filter);
+
+      filtered.forEach(proj => {
+        const col = document.createElement('div');
+        col.className = 'col-12 col-md-6';
+        col.innerHTML = `
+          <div class="krm-project-card">
+            <div class="krm-project-body d-flex flex-column h-100">
+              <div class="krm-project-cat">${proj.category}</div>
+              <div class="krm-project-title">${proj.title}</div>
+              <div class="krm-project-desc">${proj.desc}</div>
+              <div class="krm-project-tech mt-auto">
+                ${proj.tech.map(t => `<span class="krm-tech-tag">${t}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        projectsContainer.appendChild(col);
+      });
+    }
+
+    // --- FILTRADO ---
+    window.filterProjects = function(category) {
+      // Actualizar botones activos
+      document.querySelectorAll('.krm-filter').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText === (category === 'all' ? 'Todos' : category));
+      });
+      renderProjects(category);
+    };
+
+    // --- TYPEWRITER EFFECT ---
+    const words = ["Building UX...", "Optimizing Front-End...", "Analysing Data...", "GovTech Dev..."];
+    let i = 0;
+    let timer;
+
+    function typeWriter() {
+      const element = document.getElementById('typewriter');
+      if (!element) return;
+      const word = words[i];
+      const current = element.innerText;
+      
+      if (current.length < word.length) {
+        element.innerText = word.substring(0, current.length + 1);
+        timer = setTimeout(typeWriter, 100);
+      } else {
+        setTimeout(erase, 2000);
+      }
+    }
+
+    function erase() {
+      const element = document.getElementById('typewriter');
+      if (!element) return;
+      const current = element.innerText;
+      
+      if (current.length > 0) {
+        element.innerText = current.substring(0, current.length - 1);
+        timer = setTimeout(erase, 50);
+      } else {
+        i = (i + 1) % words.length;
+        typeWriter();
+      }
+    }
+
+    // --- INIT ---
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProjects();
+      typeWriter();
+    });
+
+  </script>
+</body>
+</html>
